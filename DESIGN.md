@@ -29,8 +29,9 @@ have: runspeed as the speed cap (the client caps at its weapon's 250) and stamin
    ProcessMovement is vtable slot 1 and only writes a few dozen player fields.
 2. Sim check - done. Replaying only the inputs from one server state matched all 2480
    following server updates of a bhop recording exactly, with the two shavit rules above.
-3. Timeline viewer - scrub through a run in noclip, ghost at the current tick, nodes at
-   jumps and landings.
+3. Timeline viewer - done, first version. A recording opens as a run (server start state
+   plus inputs), gets simulated with the server rules and drawn: route, jump and landing
+   nodes, ghost box, slider and playback.
 4. First edit - move one landing spot, re-solve the yaw for that jump.
 5. Limits - show where a node can actually go and stop the drag there.
 6. Bigger edits - several jumps at once, jump timing, "make this part faster".

@@ -30,6 +30,8 @@
 #include <atomic>
 #include <algorithm>
 
+namespace tl { static void DrawUi(); }
+
 namespace simcheck {
 
 // CMoveData, x64 client (SDK order, measured by the sim probe).
@@ -82,6 +84,9 @@ static char g_RecStatus[200] = "not recording";
 static char g_ResultClient[200] = "";
 static char g_ResultServer[3][200] = { "", "", "" };
 static char g_ResultStep[200] = "";
+struct ServerState;
+// The timeline (Timeline.h) takes a checked recording from here.
+static void (*g_OnChecked)(void* self, void* player, int span, int i0, const ServerState& s0, const uint8_t* pAtI0) = nullptr;
 
 static int NetvarOffset(const char* name) {
     for (const simprobe::NamedOff& n : simprobe::g_Names) if (strcmp(n.name, name) == 0) return n.off;
@@ -428,6 +433,8 @@ static void Resim(void* self, void* player, int span) {
     s += "\nclient check misses (first 50):\n";
     s += clientLog.empty() ? "  none\n" : clientLog;
     WriteLog(s);
+    // The timeline takes it from here (it saves and puts back the player itself).
+    if (ok && i0 >= 0 && g_OnChecked) g_OnChecked(self, player, span, i0, g_Server[s0], pAtI0);
 }
 
 // From main.cpp's server update observer (game thread): the server's state for us.
@@ -525,19 +532,23 @@ static void Init() {
 }
 
 static void DrawUi() {
-    ImGui::TextWrapped("Sim check: replays a recording through the game's own movement code and checks it "
-                       "against your client and against the server. Details go to tas_simcheck.log.");
     if (!simprobe::oProcessMovement) { ImGui::Text("Movement code not found: %s", simprobe::g_Status); return; }
-    ImGui::TextWrapped("Start recording, stand still for a second, bhop for 10-30 seconds, stop, then Re-simulate.");
+    ImGui::TextWrapped("Record a bit of play, stop, then open it in the timeline.");
     if (!g_Rec) { if (ImGui::Button("Start recording")) g_Req.store(REQ_START); }
     else if (ImGui::Button("Stop recording")) g_Req.store(REQ_STOP);
     ImGui::SameLine();
-    if (ImGui::Button("Re-simulate")) g_Req.store(REQ_RESIM);
-    ImGui::TextUnformatted(g_RecStatus);
-    if (g_ResultClient[0]) ImGui::TextWrapped("%s", g_ResultClient);
-    for (int v = 0; v < 3; ++v) if (g_ResultServer[v][0]) ImGui::TextWrapped("%s", g_ResultServer[v]);
-    if (g_ResultStep[0]) ImGui::TextWrapped("%s", g_ResultStep);
-    ImGui::TextDisabled("Buttons act on your next movement tick, so be alive in a map.");
+    if (ImGui::Button("Open in timeline")) g_Req.store(REQ_RESIM);
+    ImGui::SameLine();
+    ImGui::TextDisabled("%s", g_RecStatus);
+    if (g_ResultClient[0] && ImGui::TreeNode("Sim check details")) {
+        ImGui::TextWrapped("%s", g_ResultClient);
+        for (int v = 0; v < 3; ++v) if (g_ResultServer[v][0]) ImGui::TextWrapped("%s", g_ResultServer[v]);
+        if (g_ResultStep[0]) ImGui::TextWrapped("%s", g_ResultStep);
+        ImGui::TextDisabled("Full log: tas_simcheck.log");
+        ImGui::TreePop();
+    }
+    ImGui::Separator();
+    tl::DrawUi();
 }
 
 }   // namespace simcheck

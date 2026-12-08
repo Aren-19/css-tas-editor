@@ -1779,6 +1779,7 @@ LRESULT __stdcall WndProcHook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 }
 
 namespace simcheck { static void DrawUi(); }
+namespace tl { static void DrawWorld(); }
 static void DrawWorldOverlay();
 static void ApplyAlignCamera();
 
@@ -1873,6 +1874,7 @@ long __stdcall Hooked_EndScene(IDirect3DDevice9* pDevice) {
     RecorderStatus st = g_Recorder.GetStatus();
 
     DrawWorldOverlay();
+    tl::DrawWorld();
     DrawHud(st);
 
     if (g_bMenuOpen) {
@@ -3779,6 +3781,7 @@ bool GetD3D9Device(void** pTable, size_t size) {
 
 #include "SimProbe.h"
 #include "SimCheck.h"
+#include "Timeline.h"
 
 DWORD WINAPI MainThread(LPVOID lpReserved) {
     if (MH_Initialize() != MH_OK) return FALSE;
@@ -3851,6 +3854,7 @@ DWORD WINAPI MainThread(LPVOID lpReserved) {
 
     simprobe::Init((void*)ClientFactory);
     simcheck::Init();
+    tl::Init();
 
     MH_EnableHook(MH_ALL_HOOKS);
 

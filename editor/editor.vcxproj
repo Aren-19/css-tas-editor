@@ -37,6 +37,7 @@
     <ClInclude Include="WalkKeys.h" />
     <ClInclude Include="SimProbe.h" />
     <ClInclude Include="SimCheck.h" />
+    <ClInclude Include="Timeline.h" />
     <ClInclude Include="sdk.h" />
   </ItemGroup>
   <ItemGroup>
